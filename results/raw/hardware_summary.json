@@ -1,0 +1,27 @@
+{
+  "lscpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  16\nOn-line CPU(s) list:                     0-15\nVendor ID:                               AuthenticAMD\nModel name:                              AMD Ryzen 7 4800H with Radeon Graphics\nCPU family:                              23\nModel:                                   96\nThread(s) per core:                      2\nCore(s) per socket:                      8\nSocket(s):                               1\nStepping:                                1\nCPU(s) scaling MHz:                      66%\nCPU max MHz:                             4300.0000\nCPU min MHz:                             400.0000\nBogoMIPS:                                5789.39\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpb cat_l3 cdp_l3 hw_pstate ssbd mba ibrs ibpb stibp vmmcall fsgsbase bmi1 avx2 smep bmi2 cqm rdt_a rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local clzero irperf xsaveerptr rdpru wbnoinvd cppc arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmload vgif v_spec_ctrl umip rdpid overflow_recov succor smca ibpb_exit_to_user\nVirtualization:                          AMD-V\nL1d cache:                               256 KiB (8 instances)\nL1i cache:                               256 KiB (8 instances)\nL2 cache:                                4 MiB (8 instances)\nL3 cache:                                8 MiB (2 instances)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-15\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Mitigation; untrained return thunk; SMT enabled with STIBP protection\nVulnerability Spec rstack overflow:      Mitigation; Safe RET\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; IBPB conditional; STIBP always-on; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace\n",
+  "stream_raw": "STREAM Array Size: 40000000 elements (305.18 MB/array), Threads: 16\nFunction    Best Rate GB/s    Avg time (ms)    Min time (ms)    Max time (ms)\nCopy                13.618          50.6166          46.9959          60.1616\nScale               14.201          51.4327          45.0662          62.3605\nAdd                 17.223          60.5810          55.7403          65.6275\nTriad               17.452          59.0800          55.0088          63.6361\n",
+  "stream_gb_s": {
+    "Copy": 13.618,
+    "Scale": 14.201,
+    "Add": 17.223,
+    "Triad": 17.452
+  },
+  "gpu_raw": "GPU_NAME=NVIDIA GeForce RTX 3050 Laptop GPU\nCOMPUTE_CAP=8.6\nSM_COUNT=16\nCORES_PER_SM=128\nCUDA_CORES=2048\nGPU_CLOCK_GHZ=1.500\nVRAM_MB=3768\nMEM_BUS_BITS=128\nPEAK_FP32_GFLOPS=6144.00\nTHEORETICAL_BW_GBS=192.03\nMEASURED_BW_GBS=182.48\n",
+  "gpu_props": {
+    "GPU_NAME": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "COMPUTE_CAP": "8.6",
+    "SM_COUNT": "16",
+    "CORES_PER_SM": "128",
+    "CUDA_CORES": "2048",
+    "GPU_CLOCK_GHZ": "1.500",
+    "VRAM_MB": "3768",
+    "MEM_BUS_BITS": "128",
+    "PEAK_FP32_GFLOPS": "6144.00",
+    "THEORETICAL_BW_GBS": "192.03",
+    "MEASURED_BW_GBS": "182.48"
+  },
+  "g++_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "mpicxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "nvcc_version": "nvcc: NVIDIA (R) Cuda compiler driver"
+}

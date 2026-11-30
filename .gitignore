@@ -1,0 +1,7 @@
+# Compiled binaries and Python cache
+bin/
+__pycache__/
+*.pyc
+
+# Large generated upscaled images (regenerate anytime with scripts/prepare_datasets.py)
+data/img_*.pgm

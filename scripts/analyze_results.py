@@ -16,7 +16,9 @@ SIZE_TO_MP = {
     "0.25MP": 0.25,
     "0.5MP": 0.499849,  # 707x707
     "1MP": 1.0,
+    "2MP": 1.999396,    # 1414x1414
     "4MP": 4.0,
+    "8MP": 7.997584,    # 2828x2828
     "16MP": 16.0,
     "36MP": 36.0,
     "100MP": 100.0,
@@ -52,12 +54,15 @@ def main():
             key = (row["platform"], row["implementation"], row["size"], int(row["threads_or_ranks"]))
             groups[key].append(row)
 
-    # First pass: sequential mean times per size
+    # First pass: sequential mean times per size AND P=1 self-baseline times for Karp-Flatt
     seq_means: Dict[str, float] = {}
+    self_p1_means: Dict[Tuple[str, str], float] = {}
     for (plat, impl, size, tr), rows in groups.items():
+        m, _ = mean_std([float(r["total_ms"]) for r in rows])
         if impl == "seq_baseline":
-            m, _ = mean_std([float(r["total_ms"]) for r in rows])
             seq_means[size] = m
+        if tr == 1:
+            self_p1_means[(impl, size)] = m
 
     summary_rows = []
     for (plat, impl, size, tr), rows in sorted(
@@ -81,16 +86,30 @@ def main():
             energy_j = float("nan")
             imgs_per_j = float("nan")
 
+        mp = SIZE_TO_MP.get(size, 0.0)
+        # 46 FLOPs/pixel for k=7 separable Gaussian (14+14) + Sobel 3x3 (~17) + Threshold (1)
+        gflops = (46.0 * mp * 1e6) / (kernel_ms_m * 1e-3) / 1e9 if kernel_ms_m > 0 else 0.0
+
         seq_m = seq_means.get(size, float("nan"))
         speedup = (seq_m / total_ms_m) if (not math.isnan(seq_m) and total_ms_m > 0) else float("nan")
         efficiency = (speedup / tr) if not math.isnan(speedup) else float("nan")
+        efficiency_pct = (efficiency * 100.0) if not math.isnan(efficiency) else float("nan")
+
+        # Karp-Flatt serial fraction f = (1/S_p - 1/p) / (1 - 1/p) using parallel speedup vs P=1 of same impl
+        p1_m = self_p1_means.get((impl, size), float("nan"))
+        if tr > 1 and not math.isnan(p1_m) and total_ms_m > 0:
+            sp_self = p1_m / total_ms_m
+            karp_flatt = ((1.0 / sp_self) - (1.0 / tr)) / (1.0 - (1.0 / tr))
+        else:
+            karp_flatt = float("nan")
+
         max_err = max(int(r["error"]) for r in rows)
 
         summary_rows.append({
             "platform": plat,
             "implementation": impl,
             "size": size,
-            "mp": SIZE_TO_MP.get(size, 0.0),
+            "mp": mp,
             "threads_or_ranks": tr,
             "n_runs": len(rows),
             "total_ms_mean": total_ms_m,
@@ -99,6 +118,7 @@ def main():
             "transfer_ms_mean": transfer_ms_m,
             "throughput_mps_mean": thr_m,
             "throughput_mps_std": thr_s,
+            "gflops": gflops,
             "images_per_sec": imgs_per_sec,
             "images_per_sec_std": imgs_per_sec_std,
             "power_w_mean": power_m,
@@ -106,6 +126,8 @@ def main():
             "images_per_joule": imgs_per_j,
             "speedup": speedup,
             "efficiency": efficiency,
+            "efficiency_pct": efficiency_pct,
+            "karp_flatt": karp_flatt,
             "max_error": max_err,
         })
 
@@ -158,19 +180,39 @@ def main():
         "",
         *breakeven_notes,
         "",
-        "## Aggregated Metrics (Mean ± Std)",
+        "## 8.2 Summary of Metrics (1 MP, 4 MP, 16 MP, 36 MP, 100 MP)",
         "",
-        "| Size | Platform | Implementation | T/R | Total (ms) | Kernel (ms) | Transfer (ms) | Throughput (MP/s) | Images/s | Power (W) | Energy (J/img) | Images/J | Speedup | Eff. |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "*(Karp-Flatt serial fraction $f = (1/S_p - 1/p)/(1 - 1/p)$ uses intra-implementation parallel speedup $S_p = T(1)/T(p)$ for $p > 1$ where $T(1)$ was measured.)*",
+        "",
+        "| Size | Platform | Implementation | T/R | Exec Time (ms, mean ± SD) | Speedup vs Seq | Eff. (%) | Throughput (MP/s) | Throughput (GFLOP/s) | Karp-Flatt f |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
+    for r in summary_rows:
+        if r["size"] not in ("1MP", "4MP", "16MP", "36MP", "100MP"):
+            continue
+        def fmt(val, p=2):
+            return "NA" if (isinstance(val, float) and math.isnan(val)) else f"{val:.{p}f}"
+        lines.append(
+            f"| {r['size']} | {r['platform']} | `{r['implementation']}` | {r['threads_or_ranks']} | "
+            f"{r['total_ms_mean']:.2f} ± {r['total_ms_std']:.2f} | {fmt(r['speedup'])}x | "
+            f"{fmt(r['efficiency_pct'], 1)}% | {r['throughput_mps_mean']:.2f} | {r['gflops']:.2f} | {fmt(r['karp_flatt'], 4)} |"
+        )
+
+    lines.extend([
+        "",
+        "## Full Aggregated Metrics (Mean ± Std)",
+        "",
+        "| Size | Platform | Implementation | T/R | Total (ms) | Kernel (ms) | Transfer (ms) | Throughput (MP/s) | GFLOP/s | Images/s | Power (W) | Energy (J/img) | Images/J | Speedup | Eff. (%) | Karp-Flatt |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ])
     for r in summary_rows:
         def fmt(val, p=2):
             return "NA" if (isinstance(val, float) and math.isnan(val)) else f"{val:.{p}f}"
         lines.append(
             f"| {r['size']} | {r['platform']} | `{r['implementation']}` | {r['threads_or_ranks']} | "
             f"{r['total_ms_mean']:.2f} ± {r['total_ms_std']:.2f} | {r['kernel_ms_mean']:.2f} | {r['transfer_ms_mean']:.2f} | "
-            f"{r['throughput_mps_mean']:.2f} | {r['images_per_sec']:.2f} | {fmt(r['power_w_mean'])} | "
-            f"{fmt(r['energy_per_img_j'], 4)} | {fmt(r['images_per_joule'])} | {fmt(r['speedup'])}x | {fmt(r['efficiency'])} |"
+            f"{r['throughput_mps_mean']:.2f} | {r['gflops']:.2f} | {r['images_per_sec']:.2f} | {fmt(r['power_w_mean'])} | "
+            f"{fmt(r['energy_per_img_j'], 4)} | {fmt(r['images_per_joule'])} | {fmt(r['speedup'])}x | {fmt(r['efficiency_pct'], 1)}% | {fmt(r['karp_flatt'], 4)} |"
         )
     args.out_md.write_text("\n".join(lines) + "\n")
 

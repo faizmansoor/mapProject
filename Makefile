@@ -14,6 +14,7 @@ TARGETS  := $(BIN_DIR)/stream_bench \
             $(BIN_DIR)/pipeline_cpu_p13 \
             $(BIN_DIR)/pipeline_mpi_p14 \
             $(BIN_DIR)/pipeline_gpu_p15 \
+            $(BIN_DIR)/pipeline_opencv \
             $(BIN_DIR)/gpu_info
 
 .PHONY: all clean dirs
@@ -37,6 +38,9 @@ $(BIN_DIR)/pipeline_mpi_p14: src/pipeline_mpi_p14.cpp src/common.h
 
 $(BIN_DIR)/pipeline_gpu_p15: src/pipeline_gpu_p15.cu src/common.h
 	$(NVCC) $(NVCCFLAGS) $< -o $@
+
+$(BIN_DIR)/pipeline_opencv: src/pipeline_opencv.cpp src/common.h
+	$(CXX) $(CXXFLAGS) $< -o $@ `pkg-config --cflags --libs opencv4`
 
 $(BIN_DIR)/gpu_info: src/gpu_info.cu
 	$(NVCC) $(NVCCFLAGS) $< -o $@
